@@ -1,24 +1,16 @@
 # Harbiu Kernel for elish
 
-Harbiu 是为小米平板 5 Pro 11 英寸 Wi-Fi 版（`elish`）维护的 Linux 内核。当前默认分支 `android17` 面向 HyperOS 4（Android 17 / API 37），内核版本为 `4.19.325-cip136-st20-harbiu-1126 #10`。
+Harbiu 是为小米平板 5 Pro 11 英寸 Wi-Fi 版（`elish`）维护的 Linux 内核。本分支和 `android17` 面向 HyperOS 4（Android 17 / API 37）。
 
-## 适配范围
+## 当前实验版
 
-| 底包 | 验证情况 |
-| --- | --- |
-| NODE54 `OS4.0.4.7.XLZCNXM` | 当前维护基线。已在 elish 上通过临时启动及刷入后重启验证。 |
-| `OS4.0.6.10.XLZCNXM` v47 | 独立测试。相同的 #10 内核配合 v47 自己的 ramdisk 和旧 vendor 模块处理后启动通过。 |
-
-启动镜像须匹配具体底包的 ramdisk 和启动链。其他机型、原厂 ROM 和其他底包尚未验证。本仓库提供内核源码和配置。
-
-## #10 的改动
-
-- 加入 `/proc/mv`，供系统读取物理内存档位。6 GB 机型的设置页在 NODE54 上已实测显示 6.0 + 2.0 GB。
-- 兼容 SoundTrigger LSM 在 32 位和 64 位调用中的两种参数布局。NODE54 上已实测小爱加载唤醒模型、进入监听并收到实际唤醒事件。
+- 内核版本为 `4.19.325-cip136-st20-harbiu.usb-hid.exp.1-20261128`，适配 `OS4.0.6.10.XLZCNXM` full-01 的启动链。
+- 基于 Harbiu #10，合入 cip137 中 USB 唤醒、USB hub、FunctionFS 和 HID core 的四项修复。#10 的物理内存显示和 SoundTrigger 参数布局兼容修复也包含在源码中。
+- 在 elish 上通过临时启动与 A 槽刷入后启动。USB 供电下短时息屏唤醒、Pogo USB 重新枚举、USB ADB 和 Wi-Fi 已验证。电池长待机及实体键盘输入尚待确认。
 
 ## 构建
 
-使用 ZyC Clang/LLD 16.0.6 和仓库里的 [#10 构建配置](arch/arm64/configs/harbiu_1126_defconfig)。工具链、命令和输出路径见[构建说明](HARBIU.md)。
+使用 ZyC Clang/LLD 16.0.6。构建说明给出了从 [#10 配置](arch/arm64/configs/harbiu_1126_defconfig) 生成实验版配置的命令。[构建说明](HARBIU.md)
 
 ## 上游与许可证
 

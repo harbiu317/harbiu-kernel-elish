@@ -1,11 +1,10 @@
 # Harbiu for elish
 
-This tree contains the source for the Xiaomi Pad 5 Pro 11-inch Wi-Fi
-(elish) kernel build `4.19.325-cip136-st20-harbiu-1126 #10`. The build
-was tested with the NODE54 HyperOS `OS4.0.4.7.XLZCNXM` port. The two
-Harbiu changes expose the physical RAM tier through `/proc/mv` and
-support both SoundTrigger LSM parameter layouts in the native and
-32-bit compatibility paths.
+This branch targets the Xiaomi Pad 5 Pro 11-inch Wi-Fi (elish), running
+HyperOS 4 `OS4.0.6.10.XLZCNXM` full-01. It records the
+`4.19.325-cip136-st20-harbiu.usb-hid.exp.1-20261128` build.
+The four selected cip137 fixes cover USB wakeup, USB hub, FunctionFS
+and HID core. The remaining baseline is Harbiu #10.
 
 The original source checkout was shallow. The initial commit preserves
 the source tree at local compatibility commit
@@ -17,16 +16,17 @@ and [Android 17 Aptusitu](https://github.com/Kamilek655/android_kernel_xiaomi_sm
 
 Use ZyC Clang/LLD 16.0.6 (LLVM commit `7cbf1a2591520c2491aa35339f227775f4d3adf6`)
 and put its tools and the AArch64 and ARM cross toolchains on `PATH`.
-The checked-in configuration is the saved build-directory configuration
-for #10. In the MIUI elish build, the kernel embeds the stock elish
-configuration for IKCONFIG via kernel/Makefile. Use the checked-in
-harbiu_1126_defconfig when building this branch.
+The build derives its configuration from the saved #10 configuration
+by selecting the experiment's `LOCALVERSION`. In the MIUI elish build,
+the kernel embeds the stock elish configuration for IKCONFIG.
 From the source root, run with Bash.
 
 ```bash
 out="$PWD/out-harbiu"
 mkdir -p "$out"
-cp arch/arm64/configs/harbiu_1126_defconfig "$out/.config"
+sed 's/^CONFIG_LOCALVERSION="-harbiu-1126"$/CONFIG_LOCALVERSION="-harbiu.usb-hid.exp.1-20261128"/' \
+  arch/arm64/configs/harbiu_1126_defconfig > "$out/.config"
+export KBUILD_BUILD_USER=harbiu KBUILD_BUILD_HOST=elish
 export LOCALVERSION=
 args=(
   ARCH=arm64 SUBARCH=arm64 "O=$out" CC=clang HOSTCC=clang
