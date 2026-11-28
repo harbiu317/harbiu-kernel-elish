@@ -17,7 +17,10 @@ and [Android 17 Aptusitu](https://github.com/Kamilek655/android_kernel_xiaomi_sm
 
 Use ZyC Clang/LLD 16.0.6 (LLVM commit `7cbf1a2591520c2491aa35339f227775f4d3adf6`)
 and put its tools and the AArch64 and ARM cross toolchains on `PATH`.
-The configuration below is the saved build-directory configuration.
+The checked-in configuration is the saved build-directory configuration
+for #10. In the MIUI elish build, the kernel embeds the stock elish
+configuration for IKCONFIG via kernel/Makefile. Use the checked-in
+harbiu_1126_defconfig when building this branch.
 From the source root, run with Bash.
 
 ```bash
