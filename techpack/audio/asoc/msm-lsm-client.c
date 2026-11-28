@@ -2395,6 +2395,7 @@ static int msm_lsm_ioctl_compat(struct snd_pcm_substream *substream,
 		size_t expected_size = 0, count;
 		struct lsm_params_info_32 *p_info_32 = NULL;
 		struct lsm_params_info_v2_32 *p_info_v2_32 = NULL;
+		size_t param_v2_size = sizeof(*p_info_v2_32);
 		struct lsm_params_info_v2 p_info;
 
 		if (!prtd->lsm_client->use_topology) {
@@ -2428,9 +2429,23 @@ static int msm_lsm_ioctl_compat(struct snd_pcm_substream *substream,
 			goto done;
 		}
 
+#if defined(CONFIG_MACH_XIAOMI_ELISH) && !defined(CONFIG_TARGET_PRODUCT_DAGU)
+		if (cmd == SNDRV_LSM_SET_MODULE_PARAMS_V2_32) {
+			struct vendor_lsm_params_info_v2_32 {
+				struct lsm_params_info_v2_32 params;
+				u32 model_id;
+			};
+
+			/* NODE54 uses the extended entry from its 32-bit audio HAL. */
+			if (p_data.data_size == p_data.num_params *
+			    sizeof(struct vendor_lsm_params_info_v2_32))
+				param_v2_size =
+					sizeof(struct vendor_lsm_params_info_v2_32);
+		}
+#endif
 		expected_size = (cmd == SNDRV_LSM_SET_MODULE_PARAMS_32) ?
 					p_data.num_params * sizeof(struct lsm_params_info_32) :
-					p_data.num_params * sizeof(struct lsm_params_info_v2_32);
+					p_data.num_params * param_v2_size;
 
 		if (p_data.data_size != expected_size) {
 #if defined(CONFIG_TARGET_PRODUCT_DAGU)
@@ -2504,7 +2519,8 @@ static int msm_lsm_ioctl_compat(struct snd_pcm_substream *substream,
 					p_info.model_id = p_info_v2_32->model_id;
 #endif
 
-				p_info_v2_32++;
+				p_info_v2_32 = (void *)((u8 *)p_info_v2_32 +
+							param_v2_size);
 			}
 
 			err = msm_lsm_process_params(substream, &p_info);
@@ -2731,6 +2747,7 @@ static int msm_lsm_ioctl(struct snd_pcm_substream *substream,
 #endif
 		struct lsm_params_info_v2 *ptr_info_v2 = NULL, *temp_ptr_info_v2 = NULL;
 		size_t p_size = 0, count;
+		size_t param_v2_size = sizeof(*temp_ptr_info_v2);
 		u8 *params;
 
 		if (!prtd->lsm_client->use_topology) {
@@ -2759,10 +2776,24 @@ static int msm_lsm_ioctl(struct snd_pcm_substream *substream,
 			goto done;
 		}
 
+#if defined(CONFIG_MACH_XIAOMI_ELISH) && !defined(CONFIG_TARGET_PRODUCT_DAGU)
+		if (cmd == SNDRV_LSM_SET_MODULE_PARAMS_V2) {
+			struct vendor_lsm_params_info_v2 {
+				struct lsm_params_info_v2 params;
+				__u32 model_id;
+			};
+
+			/* NODE54 vendor appends model_id to the native V2 entry. */
+			if (p_data.data_size == p_data.num_params *
+			    sizeof(struct vendor_lsm_params_info_v2))
+				param_v2_size = sizeof(struct vendor_lsm_params_info_v2);
+		}
+#endif
+
 		if (cmd == SNDRV_LSM_SET_MODULE_PARAMS)
 			p_size = p_data.num_params * sizeof(struct lsm_params_info);
 		else
-			p_size = p_data.num_params * sizeof(struct lsm_params_info_v2);
+			p_size = p_data.num_params * param_v2_size;
 
 		if (p_data.data_size != p_size) {
 			dev_err(rtd->dev,
@@ -2839,7 +2870,8 @@ static int msm_lsm_ioctl(struct snd_pcm_substream *substream,
 				/* Just copy the pointer as user already provided v2 params */
 #endif
 				ptr_info_v2 = temp_ptr_info_v2;
-				temp_ptr_info_v2++;
+				temp_ptr_info_v2 = (void *)((u8 *)temp_ptr_info_v2 +
+							   param_v2_size);
 			}
 			err = msm_lsm_process_params(substream, ptr_info_v2);
 			if (err)

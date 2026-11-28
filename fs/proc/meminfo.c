@@ -155,9 +155,26 @@ static int meminfo_proc_show(struct seq_file *m, void *v)
 	return 0;
 }
 
+#ifdef CONFIG_MACH_XIAOMI_ELISH
+static int elish_ram_tier_show(struct seq_file *m, void *v)
+{
+	struct sysinfo memory;
+	unsigned long pages_per_gib = 1UL << (30 - PAGE_SHIFT);
+
+	/* MIUI expects a RAM tier after accounting for firmware reservations. */
+	si_meminfo(&memory);
+	seq_printf(m, "D: ram %lu\n",
+		   DIV_ROUND_UP(memory.totalram, pages_per_gib));
+	return 0;
+}
+#endif
+
 static int __init proc_meminfo_init(void)
 {
 	proc_create_single("meminfo", 0, NULL, meminfo_proc_show);
+#ifdef CONFIG_MACH_XIAOMI_ELISH
+	proc_create_single("mv", 0444, NULL, elish_ram_tier_show);
+#endif
 	return 0;
 }
 fs_initcall(proc_meminfo_init);

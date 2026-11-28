@@ -1,3 +1,7 @@
+# Harbiu for elish
+
+See [Harbiu build notes](HARBIU.md) for the elish #10 source and configuration.
+
 # Warning
 **中文:**  
 内核源码仍在开发中，可能会导致一些不可预料的问题，请谨慎使用。  
