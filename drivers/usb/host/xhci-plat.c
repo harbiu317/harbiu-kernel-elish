@@ -469,6 +469,15 @@ static int __maybe_unused xhci_plat_resume(struct device *dev)
 		return 0;
 	}
 
+	/*
+	 * A failed system suspend may leave an already runtime-suspended
+	 * DWC3 parent untouched. Keep the child runtime-suspended as well
+	 * so its next runtime resume powers the parent before touching MMIO.
+	 */
+	if (!HCD_HW_ACCESSIBLE(hcd) && pm_runtime_status_suspended(dev) &&
+	    dev->parent && pm_runtime_status_suspended(dev->parent))
+		return 0;
+
 	dev_dbg(dev, "xhci-plat PM resume\n");
 
 	ret = xhci_priv_resume_quirk(hcd);
